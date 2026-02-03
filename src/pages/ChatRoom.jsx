@@ -1,15 +1,18 @@
 import { useEffect, useRef, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { createPeer } from "../p2p/peer";
 import MessageInput from "../chat/MessageInput";
 import MessageList from "../chat/MessageList";
 import { encryptMessage, decryptMessage } from "../crypto/encrypt";
+import "./chat.css";
 
 export default function ChatRoom() {
+  const navigate = useNavigate();
   const identity = JSON.parse(localStorage.getItem("wevoa_identity"));
 
   const [peer, setPeer] = useState(null);
   const [messages, setMessages] = useState([]);
-  const [mode, setMode] = useState(null); // host | join
+  const [mode, setMode] = useState(null);
   const [invite, setInvite] = useState("");
   const [remoteInvite, setRemoteInvite] = useState("");
   const [responseInvite, setResponseInvite] = useState("");
@@ -19,44 +22,30 @@ export default function ChatRoom() {
   const theirPublicKeyRef = useRef(null);
   const signalsRef = useRef([]);
 
-  // ───────────────────────────────
-  // Create peer
-  // ───────────────────────────────
   useEffect(() => {
     if (!mode) return;
 
-    const isInitiator = mode === "host";
-
     const p = createPeer(
-      isInitiator,
+      mode === "host",
       (signal) => {
         signalsRef.current.push(signal);
-
         const bundle = JSON.stringify(
           { role: mode, signals: signalsRef.current },
           null,
-          2
+          2,
         );
-
-        if (mode === "host") setInvite(bundle);
-        else setResponseInvite(bundle);
+        mode === "host" ? setInvite(bundle) : setResponseInvite(bundle);
       },
       handleReceive,
       () => {
-        p.send({
-          type: "key",
-          publicKey: identity.publicKey,
-        });
+        p.send({ type: "key", publicKey: identity.publicKey });
         setConnected(true);
-      }
+      },
     );
 
     setPeer(p);
   }, [mode]);
 
-  // ───────────────────────────────
-  // Receive data
-  // ───────────────────────────────
   const handleReceive = (data) => {
     if (data.type === "key") {
       theirPublicKeyRef.current = data.publicKey;
@@ -67,178 +56,131 @@ export default function ChatRoom() {
     if (data.type === "msg") {
       setMessages((prev) => [
         ...prev,
-        {
-          payload: data.payload,
-          from: data.from,
-          mine: false,
-        },
+        { payload: data.payload, from: data.from, mine: false },
       ]);
     }
   };
 
-  // ───────────────────────────────
-  // Apply signaling
-  // ───────────────────────────────
   const applyRemoteInvite = () => {
     if (!peer || !remoteInvite.trim()) return;
-
     try {
       const parsed = JSON.parse(remoteInvite);
       parsed.signals.forEach((s) => peer.signal(s));
       setRemoteInvite("");
     } catch {
-      alert("Invalid invite JSON");
+      alert("Invalid invite");
     }
   };
 
-  // ───────────────────────────────
-  // Send message (CORRECT E2EE)
-  // ───────────────────────────────
   const sendMessage = (text) => {
-    if (!theirPublicKeyRef.current) return;
-
     const payload = encryptMessage(
       text,
       theirPublicKeyRef.current,
-      identity.secretKey
+      identity.secretKey,
     );
 
-    const message = {
+    peer.send({
       type: "msg",
       from: identity.publicKey,
       payload,
-    };
+    });
 
-    peer.send(message);
-
-    setMessages((prev) => [
-      ...prev,
-      {
-        text,
-        mine: true,
-      },
-    ]);
+    setMessages((prev) => [...prev, { text, mine: true }]);
   };
 
-  // ───────────────────────────────
-  // Decrypt message
-  // ───────────────────────────────
   const decrypt = (msg) => {
     try {
-      return decryptMessage(
-        msg.payload,
-        msg.from,
-        identity.secretKey
-      );
+      return decryptMessage(msg.payload, msg.from, identity.secretKey);
     } catch {
       return "🔐 Encrypted message";
     }
   };
 
   return (
-    <div style={styles.container}>
-      <h2>💬 Secure P2P Chat</h2>
-
-      {!mode && (
-        <div style={styles.modeBox}>
-          <button style={styles.button} onClick={() => setMode("host")}>
-            Create Chat
-          </button>
-          <button
-            style={{ ...styles.button, background: "#16a34a" }}
-            onClick={() => setMode("join")}
-          >
-            Join Chat
+    <div className="chat-page">
+      <div className="chat-card">
+        <div className="header">
+          <h2>🔐 Secure P2P Chat</h2>
+          <button className="manual-btn" onClick={() => navigate("/manual")}>
+            User Manual
           </button>
         </div>
-      )}
 
-      {mode === "host" && !connected && (
-        <>
-          <p style={styles.label}>Share this invite with your peer</p>
-          <textarea readOnly value={invite} style={styles.box} />
+        {!mode && (
+          <div className="mode-box">
+            <button
+              className="mode-btn primary"
+              onClick={() => setMode("host")}
+            >
+              Create Chat
+            </button>
+            <button
+              className="mode-btn success"
+              onClick={() => setMode("join")}
+            >
+              Join Chat
+            </button>
+          </div>
+        )}
 
-          <p style={styles.label}>Paste peer response</p>
-          <textarea
-            value={remoteInvite}
-            onChange={(e) => setRemoteInvite(e.target.value)}
-            style={styles.box}
-          />
+        {mode === "host" && !connected && (
+          <>
+            <label className="label">Share this invite</label>
+            <textarea readOnly value={invite} className="box" />
 
-          <button style={styles.button} onClick={applyRemoteInvite}>
-            Connect Securely
-          </button>
-        </>
-      )}
+            <label className="label">Paste peer response</label>
+            <textarea
+              value={remoteInvite}
+              onChange={(e) => setRemoteInvite(e.target.value)}
+              className="box"
+            />
 
-      {mode === "join" && !connected && (
-        <>
-          {!responseInvite ? (
-            <>
-              <p style={styles.label}>Paste invite from host</p>
-              <textarea
-                value={remoteInvite}
-                onChange={(e) => setRemoteInvite(e.target.value)}
-                style={styles.box}
-              />
-              <button style={styles.button} onClick={applyRemoteInvite}>
-                Connect Securely
-              </button>
-            </>
-          ) : (
-            <>
-              <p style={styles.label}>Send this response back to host</p>
-              <textarea readOnly value={responseInvite} style={styles.box} />
-              <p style={{ opacity: 0.6, fontSize: 12 }}>
-                Waiting for host…
-              </p>
-            </>
-          )}
-        </>
-      )}
+            <button className="action-btn" onClick={applyRemoteInvite}>
+              Connect Securely
+            </button>
+          </>
+        )}
 
-      {connected && !keysReady && (
-        <p style={{ opacity: 0.6 }}>🔐 Establishing secure channel…</p>
-      )}
+        {mode === "join" && !connected && (
+          <>
+            {!responseInvite ? (
+              <>
+                <label className="label">Paste invite from host</label>
+                <textarea
+                  value={remoteInvite}
+                  onChange={(e) => setRemoteInvite(e.target.value)}
+                  className="box"
+                />
+                <button className="action-btn" onClick={applyRemoteInvite}>
+                  Connect Securely
+                </button>
+              </>
+            ) : (
+              <>
+                <label className="label">Send this response to host</label>
+                <textarea readOnly value={responseInvite} className="box" />
+                <p className="muted">Waiting for host…</p>
+              </>
+            )}
+          </>
+        )}
 
-      {connected && keysReady && (
-        <>
-          <MessageList messages={messages} decrypt={decrypt} />
-          <MessageInput peer={peer} sendMessage={sendMessage} />
-        </>
-      )}
+        {connected && !keysReady && (
+          <p className="muted">🔐 Establishing secure channel…</p>
+        )}
+
+        {connected && keysReady && (
+          <div className="chat-layout">
+            <div className="chat-messages">
+              <MessageList messages={messages} decrypt={decrypt} />
+            </div>
+
+            <div className="chat-input">
+              <MessageInput peer={peer} sendMessage={sendMessage} />
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
-
-const styles = {
-  container: {
-    padding: 16,
-    height: "100vh",
-    background: "#000",
-    color: "#fff",
-    display: "flex",
-    flexDirection: "column",
-  },
-  modeBox: { display: "flex", gap: 12, marginBottom: 20 },
-  label: { fontSize: 13, opacity: 0.7, marginBottom: 6 },
-  box: {
-    width: "100%",
-    height: 120,
-    background: "#111",
-    color: "#0f0",
-    border: "1px solid #333",
-    borderRadius: 6,
-    padding: 10,
-    marginBottom: 12,
-    fontFamily: "monospace",
-  },
-  button: {
-    padding: "10px 16px",
-    borderRadius: 6,
-    border: "none",
-    background: "#4f46e5",
-    color: "#fff",
-    cursor: "pointer",
-  },
-};

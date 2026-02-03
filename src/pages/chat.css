@@ -1,0 +1,214 @@
+/* ───────────────────────── PAGE ───────────────────────── */
+
+.chat-page {
+  height: 100dvh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at top, #0a1220, #000 70%);
+  color: #fff;
+  padding: 16px;
+}
+
+/* ───────────────────────── CARD ───────────────────────── */
+
+.chat-card {
+  width: 100%;
+  max-width: 520px;
+  height: 80dvh;                 /* 🔒 HARD LIMIT */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;              /* ⛔ stop growth */
+  background: rgba(255, 255, 255, 0.04);
+  border-radius: 16px;
+  padding: 20px;
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+}
+
+/* ───────────────────────── HEADER ───────────────────────── */
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 12px;
+}
+
+.title {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.manual-btn {
+  background: transparent;
+  border: 1px solid #334155;
+  color: #cbd5f5;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+/* ───────────────────────── MODE BUTTONS ───────────────────────── */
+
+.mode-box {
+  display: flex;
+  gap: 14px;
+  margin-bottom: 16px;
+}
+
+.mode-btn {
+  flex: 1;
+  padding: 14px 0;
+  border-radius: 12px;
+  border: none;
+  font-weight: 600;
+  cursor: pointer;
+  color: #fff;
+  transition: all 0.25s ease;
+}
+
+.mode-btn.primary {
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+}
+
+.mode-btn.success {
+  background: linear-gradient(135deg, #22c55e, #16a34a);
+}
+
+.mode-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.4);
+}
+
+/* ───────────────────────── CHAT LAYOUT ───────────────────────── */
+
+.chat-layout {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden; /* ⛔ critical */
+}
+
+/* ───────────────────────── SCROLL AREA ───────────────────────── */
+
+.chat-messages {
+  flex: 1;                 /* ⬅️ gives height */
+  overflow-y: auto;        /* ✅ ONLY scroll here */
+  overflow-x: hidden;
+}
+
+/* Scrollbar (clean look) */
+.chat-messages::-webkit-scrollbar {
+  width: 6px;
+}
+.chat-messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+.chat-messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* ───────────────────────── MESSAGE LIST ───────────────────────── */
+
+.messages {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+/* Bubble base */
+.bubble {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: break-word;
+  animation: fadeIn 0.15s ease;
+}
+
+/* Your messages */
+.bubble.mine {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+/* Their messages */
+.bubble.theirs {
+  align-self: flex-start;
+  background: #1f2937;
+  color: #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+
+/* ───────────────────────── INPUT ───────────────────────── */
+
+.chat-input {
+  flex-shrink: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding-top: 10px;
+}
+
+/* ───────────────────────── FORMS ───────────────────────── */
+
+.label {
+  font-size: 13px;
+  opacity: 0.75;
+  margin-bottom: 6px;
+}
+
+.box {
+  width: 100%;
+  height: 120px;
+  background: #0b0f1a;
+  color: #22c55e;
+  border: 1px solid #1f2937;
+  border-radius: 10px;
+  padding: 12px;
+  margin-bottom: 14px;
+  font-family: monospace;
+  resize: none;
+}
+
+.action-btn {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  background: #4f46e5;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.action-btn:hover {
+  background: #4338ca;
+}
+
+/* ───────────────────────── TEXT ───────────────────────── */
+
+.muted {
+  text-align: center;
+  font-size: 13px;
+  opacity: 0.6;
+}
+
+/* ───────────────────────── ANIMATION ───────────────────────── */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

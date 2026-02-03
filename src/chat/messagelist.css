@@ -1,0 +1,62 @@
+/* Messages wrapper (scroll area) */
+.messages {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  overflow-y: auto;      /* ✅ scrolling */
+  overflow-x: hidden;
+  scroll-behavior: smooth;
+}
+
+/* Hide ugly scrollbar (optional, clean look) */
+.messages::-webkit-scrollbar {
+  width: 6px;
+}
+.messages::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+}
+.messages::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Message bubble base */
+.bubble {
+  max-width: 70%;
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 14px;
+  line-height: 1.45;
+  word-break: break-word;
+  animation: fadeIn 0.15s ease;
+}
+
+/* Your messages */
+.bubble.mine {
+  align-self: flex-end;
+  background: linear-gradient(135deg, #6366f1, #4f46e5);
+  color: #fff;
+  border-bottom-right-radius: 4px;
+}
+
+/* Their messages */
+.bubble.theirs {
+  align-self: flex-start;
+  background: #1f2937;
+  color: #e5e7eb;
+  border-bottom-left-radius: 4px;
+}
+
+/* Message enter animation */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
